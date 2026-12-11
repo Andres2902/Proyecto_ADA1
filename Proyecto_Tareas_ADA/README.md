@@ -5,7 +5,7 @@ Sistema de gestión de tareas para una aplicación de productividad. Combina un
 un **árbol AVL** para indexar las tareas por su identificador único.
 Ambas estructuras están implementadas desde cero, sin `heapq` ni librerías externas.
 
-> **Estado del proyecto:** en desarrollo (Bloques 1 y 2 de 8 completados).
+> **Estado del proyecto:** en desarrollo (Bloques 1 a 3 de 8 completados).
 
 ## Integrantes
 
@@ -28,21 +28,31 @@ Proyecto_Tareas_ADA/
 └── pruebas/
     ├── __init__.py
     ├── prueba_bloque1.py # Pruebas del modelo Tarea
-    └── prueba_bloque2.py # Pruebas del montículo
+    ├── prueba_bloque2.py # Pruebas de inserción y extracción del montículo
+    └── prueba_bloque3.py # Pruebas de eliminación y seguimiento de posiciones
 ```
 
 ## Modelo de datos: `Tarea`
 
 Cada tarea tiene:
 
-| Campo               | Tipo   | Descripción                          |
-|---------------------|--------|--------------------------------------|
-| `id`                | `int`  | Identificador único                  |
-| `descripcion`       | `str`  | Texto de la tarea (no puede ser vacío) |
-| `prioridad`         | `str`  | `"alta"`, `"media"` o `"baja"`       |
-| `fecha_vencimiento` | `date` | Fecha límite                         |
+| Campo                   | Tipo   | Descripción                                              |
+|-------------------------|--------|----------------------------------------------------------|
+| `id`                    | `int`  | Identificador único                                      |
+| `descripcion`           | `str`  | Texto de la tarea (no puede ser vacío)                   |
+| `prioridad`             | `str`  | `"alta"`, `"media"` o `"baja"`                           |
+| `fecha_vencimiento`     | `date` | Fecha límite                                             |
+| `posicion_en_monticulo` | `int`  | Posición actual en el heap (`-1` si no está en ninguno)  |
 
 La tarea se valida al construirse, por lo que no puede existir una `Tarea` inválida.
+
+> `posicion_en_monticulo` la gestiona exclusivamente el montículo: no se pasa al
+> crear la tarea ni se edita a mano. Permite localizar una tarea dentro del heap
+> sin recorrerlo.
+
+> **Importante:** no se debe modificar la `prioridad` ni la `fecha_vencimiento` de una
+> tarea que ya está en el montículo. Para actualizarla se usa
+> eliminar + modificar + insertar.
 
 ### Criterio de urgencia
 
@@ -67,16 +77,37 @@ hijo derecho de i   = 2*i + 2
 padre de i          = (i - 1) // 2
 ```
 
-**Invariante:** todo padre es más urgente (o igual) que sus dos hijos.
+**Invariantes:**
+1. Todo padre es más urgente (o igual) que sus dos hijos.
+2. Cada tarea conoce su posición real: `elementos[i].posicion_en_monticulo == i`.
 
 | Operación                | Método                   | Complejidad |
 |--------------------------|--------------------------|-------------|
 | Insertar una tarea       | `insertar(tarea)`        | O(log n)    |
 | Extraer la más urgente   | `extraer_mas_urgente()`  | O(log n)    |
+| Eliminar una tarea       | `eliminar(tarea)`        | O(log n)    |
 | Consultar la más urgente | `ver_mas_urgente()`      | O(1)        |
 
-Internamente usa `_subir` (sift-up) tras insertar y `_bajar` (sift-down) tras extraer.
-El método `_es_valido()` comprueba el invariante completo y se usa solo en pruebas.
+Internamente usa `_subir` (sift-up) y `_bajar` (sift-down). Todo movimiento de
+elementos pasa por `_intercambiar`, que mantiene sincronizadas las posiciones.
+El método `_es_valido()` comprueba ambos invariantes y se usa solo en pruebas.
+
+### Eliminación en una posición cualquiera
+
+La tarea a eliminar se intercambia con la última, se quita la última y el
+elemento que llegó a esa posición se repara. Como proviene de otra rama del
+árbol, puede ser más urgente que su nuevo padre (hay que **subir**) o menos
+urgente que sus nuevos hijos (hay que **bajar**); por eso se llaman ambas
+reparaciones y solo una de ellas moverá algo.
+
+La eliminación **por `id`** combinará las dos estructuras:
+
+```
+AVL.buscar(id) → Tarea → heap.eliminar(tarea)
+     O(log n)                 O(log n)
+```
+
+El heap no busca por `id` (sería O(n)): recibe la tarea que le entrega el AVL.
 
 ## Cómo ejecutar las pruebas
 
@@ -85,6 +116,7 @@ Desde la carpeta raíz del proyecto (`Proyecto_Tareas_ADA/`):
 ```
 python -m pruebas.prueba_bloque1
 python -m pruebas.prueba_bloque2
+python -m pruebas.prueba_bloque3
 ```
 
 Cada una debe terminar mostrando `Bloque N: todas las pruebas pasaron`.

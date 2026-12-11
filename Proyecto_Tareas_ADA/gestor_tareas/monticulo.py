@@ -42,12 +42,13 @@ class MonticuloDePrioridad:
         return self._elementos[0]
 
     def _intercambiar(self, i: int, j: int) -> None:
-        # TODAS las veces que se mueve una tarea de lugar pasarán por este método.
-        # Parece un detalle, pero en el Bloque 3 necesitaremos saber en qué
-        # posición está cada tarea, y entonces este será el único método que
-        # habrá que modificar. Python permite el intercambio en una línea
-        # sin variable temporal.
         self._elementos[i], self._elementos[j] = self._elementos[j], self._elementos[i]
+        # Tras el intercambio, en la posición i está lo que antes estaba en j
+        # (y viceversa). Cada tarea debe anotar su NUEVA posición. Como TODO
+        # movimiento del heap pasa por aquí, es imposible olvidarse de sincronizar
+        # en subir, bajar, extraer o eliminar: se hace en un único lugar.
+        self._elementos[i].posicion_en_monticulo = i
+        self._elementos[j].posicion_en_monticulo = j
 
     def _subir(self, i: int) -> None:
         # Repara el invariante hacia ARRIBA: el elemento en la posición i
@@ -63,11 +64,16 @@ class MonticuloDePrioridad:
                 break            # ya no es más urgente que su padre: invariante restaurado
 
     def insertar(self, tarea: Tarea) -> None:
-        # 1) Agregar al final mantiene la forma completa del árbol: es el
-        #    único hueco que no obliga a mover nada más.
+        # Una tarea con posición distinta de -1 ya vive en un montículo.
+        # Insertarla de nuevo la duplicaría y las posiciones dejarían de ser
+        # confiables. Mejor fallar aquí, de forma visible.
+        if tarea.posicion_en_monticulo != -1:
+            raise ValueError("La tarea ya está en un montículo")
+
         self._elementos.append(tarea)
-        # 2) La nueva tarea puede violar el invariante solo con su padre, así
-        #    que basta con subirla. Peor caso: llega a la raíz → O(log n).
+        # append no usa _intercambiar, así que anotamos la posición a mano:
+        # el último índice, que es len - 1.
+        tarea.posicion_en_monticulo = len(self._elementos) - 1
         self._subir(len(self._elementos) - 1)
 
     def _bajar(self, i: int) -> None:
@@ -100,32 +106,58 @@ class MonticuloDePrioridad:
         if self.esta_vacio():
             raise IndexError("El montículo está vacío")
 
-        # 1) Llevamos la raíz al final. Si pusiéramos "pop(0)" directamente,
-        #    Python tendría que desplazar todos los elementos (O(n)).
-        #    Quitar el último, en cambio, es O(1).
         ultimo = len(self._elementos) - 1
         self._intercambiar(0, ultimo)
-
-        # 2) Ahora la tarea más urgente está al final: la sacamos.
-        #    IMPORTANTE: se hace ANTES de bajar, para que _bajar no vea
-        #    la tarea ya extraída como si siguiera dentro del heap.
         tarea = self._elementos.pop()
+        # La tarea ya no pertenece al heap: se marca como "fuera" (-1). Sin esto
+        # no podría reinsertarse nunca, y eliminar() la daría por válida.
+        tarea.posicion_en_monticulo = -1
 
-        # 3) El elemento que quedó en la raíz no necesariamente pertenece ahí.
-        #    Lo bajamos hasta restaurar el invariante. El "if" cubre el caso en
-        #    que el heap quedó vacío (había un solo elemento).
         if self._elementos:
             self._bajar(0)
 
         return tarea
 
     def _es_valido(self) -> bool:
-        # Comprueba el invariante completo: ningún hijo es más urgente que su
-        # padre. Cuesta O(n), así que NO se usa en la lógica normal; es una
-        # herramienta para pruebas y depuración. Es la forma de comprobar el
-        # criterio "se mantiene la estructura tras cada operación".
-        for i in range(1, len(self._elementos)):
-            padre = self._indice_padre(i)
-            if self._elementos[i].tiene_mas_urgencia_que(self._elementos[padre]):
+        for i in range(len(self._elementos)):
+            # Invariante nuevo: cada tarea sabe su posición real. Es lo que hace
+            # confiable a eliminar(), así que merece vigilancia.
+            if self._elementos[i].posicion_en_monticulo != i:
                 return False
+            # Invariante de siempre: ningún hijo es más urgente que su padre.
+            # (La raíz, i = 0, no tiene padre, por eso se salta.)
+            if i > 0:
+                padre = self._indice_padre(i)
+                if self._elementos[i].tiene_mas_urgencia_que(self._elementos[padre]):
+                    return False
         return True
+
+    def eliminar(self, tarea: Tarea) -> None:
+        posicion = tarea.posicion_en_monticulo
+
+        # Validación en tres capas. La posición guardada es una copia de la
+        # verdad, y las copias pueden estar mal (tarea nunca insertada, ya
+        # eliminada o de otro montículo). La última condición, "is not", comprueba
+        # que en esa posición esté exactamente ESTE objeto, no uno parecido.
+        if (posicion < 0
+                or posicion >= len(self._elementos)
+                or self._elementos[posicion] is not tarea):
+            raise ValueError("La tarea no está en este montículo")
+
+        # Mismo truco que en extraer: mover al final lo que queremos quitar,
+        # para encoger la lista sin dejar huecos.
+        ultimo = len(self._elementos) - 1
+        self._intercambiar(posicion, ultimo)
+        self._elementos.pop()
+        tarea.posicion_en_monticulo = -1
+
+        # CASO BORDE: si la tarea eliminada era la última, no hay nadie que
+        # reparar. "posicion" ahora apunta fuera de la lista (posición == len),
+        # y acceder ahí daría IndexError.
+        if posicion < len(self._elementos):
+            # El elemento que llegó a "posicion" viene de otra rama del árbol: puede
+            # ser más urgente que su nuevo padre (hay que subir) o menos urgente
+            # que sus nuevos hijos (hay que bajar). Probamos ambas: solo una
+            # moverá algo, la otra queda quieta sin hacer daño.
+            self._subir(posicion)
+            self._bajar(posicion) 

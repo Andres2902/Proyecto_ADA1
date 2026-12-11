@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 
 
@@ -11,6 +11,12 @@ class Tarea:
     descripcion: str
     prioridad: str  # "alta", "media" o "baja"
     fecha_vencimiento: date
+    # Posición actual de esta tarea dentro del montículo (-1 = no está en ninguno).
+    #  - init=False: no se pide al crear la tarea; el único que lo escribe es el heap.
+    #  - compare=False: dos tareas con los mismos datos siguen siendo "iguales"
+    #    aunque estén en posiciones distintas.
+    #  - repr=False: no ensucia el print(tarea).
+    posicion_en_monticulo: int = field(default=-1, init=False, repr=False, compare=False)
 
     def __post_init__(self):
         # dataclass llama a __post_init__ justo después de su __init__.
