@@ -9,7 +9,7 @@ class Tarea:
   
     id: int
     descripcion: str
-    prioridad: str            # "alta", "media" o "baja"
+    prioridad: str  # "alta", "media" o "baja"
     fecha_vencimiento: date
 
     def __post_init__(self):
