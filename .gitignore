@@ -1,0 +1,4 @@
+# Cachés y archivos compilados que Python genera automáticamente.
+__pycache__/
+*.pyc
+*.pyo

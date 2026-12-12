@@ -42,3 +42,25 @@ class ArbolAVL:
 
         # No encontrar un id es un resultado normal, no una excepción.
         return None
+
+    def _altura(self, nodo: Optional[NodoAVL]) -> int:
+        # Un enlace vacío también necesita una altura para usar la fórmula
+        # sin escribir casos especiales cada vez que falte un hijo.
+        if nodo is None:
+            return 0
+
+        # Consultamos la altura almacenada, sin recorrer todo el subárbol.
+        return nodo.altura
+
+    def _actualizar_altura(self, nodo: NodoAVL) -> None:
+        # Las alturas de los hijos deben estar actualizadas antes de usarlas.
+        altura_izquierda = self._altura(nodo.izquierdo)
+        altura_derecha = self._altura(nodo.derecho)
+
+        # Contamos el nodo actual y el camino más largo de sus dos hijos.
+        nodo.altura = 1 + max(altura_izquierda, altura_derecha)
+
+    def _factor_balance(self, nodo: NodoAVL) -> int:
+        # El signo indica qué lado es más alto:
+        # positivo = izquierda; negativo = derecha.
+        return self._altura(nodo.izquierdo) - self._altura(nodo.derecho)

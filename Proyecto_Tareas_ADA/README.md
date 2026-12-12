@@ -5,7 +5,7 @@ Sistema de gestión de tareas para una aplicación de productividad. Combina un
 un **árbol AVL** para indexar las tareas por su identificador único.
 Ambas estructuras están implementadas desde cero, sin `heapq` ni librerías externas.
 
-> **Estado del proyecto:** en desarrollo (Bloques 1 a 4 de 8 completados).
+> **Estado del proyecto:** en desarrollo (Bloques 1 a 4 de 8 completados; parte 5A completada, Bloque 5 en progreso).
 
 ## Integrantes
 
@@ -25,13 +25,14 @@ Proyecto_Tareas_ADA/
 │   ├── __init__.py
 │   ├── tarea.py          # Modelo Tarea y criterio de urgencia
 │   ├── monticulo.py      # Min-heap (cola de prioridad)
-│   └── arbol_avl.py      # Nodos y búsqueda por id
+│   └── arbol_avl.py      # Nodos, búsqueda por id, alturas y balance
 └── pruebas/
     ├── __init__.py
     ├── prueba_bloque1.py # Pruebas del modelo Tarea
     ├── prueba_bloque2.py # Pruebas de inserción y extracción del montículo
     ├── prueba_bloque3.py # Pruebas de eliminación y seguimiento de posiciones
-    └── prueba_bloque4.py # Pruebas de búsqueda por id en el árbol
+    ├── prueba_bloque4.py # Pruebas de búsqueda por id en el árbol
+    └── prueba_bloque5a.py # Pruebas de alturas y factor de balance
 ```
 
 ## Modelo de datos: `Tarea`
@@ -146,8 +147,43 @@ tareas devueltas.
 ### Pendiente
 
 La estructura todavía no mantiene automáticamente el equilibrio AVL. Las pruebas
-construyen un árbol manualmente. Quedan pendientes la inserción, la actualización
-de alturas, las rotaciones y la eliminación.
+construyen un árbol manualmente. Quedan pendientes la inserción, las rotaciones,
+la eliminación y la actualización automática de alturas durante esas operaciones.
+
+## Bloque 5A: alturas y factor de balance
+
+Se añadieron tres métodos auxiliares a `ArbolAVL`:
+
+- `_altura(nodo)`: consulta la altura almacenada; devuelve 0 si el nodo es `None`.
+- `_actualizar_altura(nodo)`: recalcula la altura de un nodo usando las de sus hijos.
+- `_factor_balance(nodo)`: devuelve la altura izquierda menos la altura derecha.
+
+### Fórmulas y convenciones
+
+```text
+altura de un subárbol vacío = 0
+altura de una hoja = 1
+altura de un nodo = 1 + max(altura izquierda, altura derecha)
+factor de balance = altura izquierda - altura derecha
+```
+
+Un nodo está equilibrado si su balance es -1, 0 o 1. Un valor mayor que 1 indica
+desequilibrio hacia la izquierda; uno menor que -1, hacia la derecha.
+La condición debe cumplirse en todos los nodos para que el árbol sea AVL.
+
+Las alturas se actualizan desde los hijos hacia los padres. Cada método cuesta
+O(1), porque utiliza alturas almacenadas y no recorre los subárboles.
+Consultar o actualizar estas medidas no reequilibra el árbol.
+
+### Pruebas y siguientes partes
+
+`pruebas/prueba_bloque5a.py` comprueba la altura del árbol vacío y de una hoja,
+la actualización de alturas de abajo hacia arriba y los balances 0, +1, +2 y -2.
+
+La parte 5A está completada. El Bloque 5 sigue en progreso:
+
+- **5B:** rotaciones y reparación de desequilibrios LL, RR, LR y RL.
+- **5C:** inserción por id con actualización de alturas y reequilibrio automático.
 
 ## Cómo ejecutar las pruebas
 
@@ -158,9 +194,11 @@ python -m pruebas.prueba_bloque1
 python -m pruebas.prueba_bloque2
 python -m pruebas.prueba_bloque3
 python -m pruebas.prueba_bloque4
+python -m pruebas.prueba_bloque5a
 ```
 
 Cada una debe terminar mostrando `Bloque N: todas las pruebas pasaron`.
+Para la parte 5A, el mensaje es `Bloque 5A: todas las pruebas pasaron`.
 
 ## Cómo ejecutar la aplicación
 
