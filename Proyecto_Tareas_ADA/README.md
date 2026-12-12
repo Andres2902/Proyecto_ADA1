@@ -5,7 +5,7 @@ Sistema de gestión de tareas para una aplicación de productividad. Combina un
 un **árbol AVL** para indexar las tareas por su identificador único.
 Ambas estructuras están implementadas desde cero, sin `heapq` ni librerías externas.
 
-> **Estado del proyecto:** en desarrollo (Bloques 1 a 4 de 8 completados; partes 5A y 5B completadas, parte 5C pendiente).
+> **Estado del proyecto:** en desarrollo (Bloques 1 a 5 de 8 completados; eliminación en el AVL pendiente para el Bloque 6).
 
 ## Integrantes
 
@@ -25,7 +25,7 @@ Proyecto_Tareas_ADA/
 │   ├── __init__.py
 │   ├── tarea.py          # Modelo Tarea y criterio de urgencia
 │   ├── monticulo.py      # Min-heap (cola de prioridad)
-│   └── arbol_avl.py      # Nodos, búsqueda, alturas, balance y rotaciones
+│   └── arbol_avl.py      # Búsqueda e inserción por id con reequilibrio
 └── pruebas/
     ├── __init__.py
     ├── prueba_bloque1.py # Pruebas del modelo Tarea
@@ -33,7 +33,8 @@ Proyecto_Tareas_ADA/
     ├── prueba_bloque3.py # Pruebas de eliminación y seguimiento de posiciones
     ├── prueba_bloque4.py # Pruebas de búsqueda por id en el árbol
     ├── prueba_bloque5a.py # Pruebas de alturas y factor de balance
-    └── prueba_bloque5b.py # Pruebas de rotaciones y reequilibrio
+    ├── prueba_bloque5b.py # Pruebas de rotaciones y reequilibrio
+    └── prueba_bloque5c.py # Pruebas de inserción e ids duplicados
 ```
 
 ## Modelo de datos: `Tarea`
@@ -136,8 +137,9 @@ su posición registrada.
 
 Se utiliza altura 0 para un subárbol vacío y altura 1 para una hoja.
 
-La búsqueda cuesta O(h), donde h es la altura del árbol. Cuando se implemente el
-mantenimiento del equilibrio AVL, será O(log n).
+La búsqueda cuesta O(h), donde h es la altura del árbol. Con la inserción
+equilibrada implementada en la parte 5C, la altura se mantiene en O(log n)
+y la búsqueda también cuesta O(log n).
 
 ### Pruebas del bloque
 
@@ -147,9 +149,9 @@ tareas devueltas.
 
 ### Pendiente
 
-Las pruebas todavía construyen el árbol manualmente. Las alturas y las rotaciones
-ya están implementadas como auxiliares (partes 5A y 5B). Quedan pendientes la
-inserción y la eliminación con actualización de alturas y reequilibrio automático.
+Las pruebas de los Bloques 4, 5A y 5B construyen árboles manualmente para aislar
+cada operación. La parte 5C ya utiliza inserción con actualización de alturas
+y reequilibrio automático. Queda pendiente la eliminación en el AVL (Bloque 6).
 
 ## Bloque 5A: alturas y factor de balance
 
@@ -181,10 +183,10 @@ Consultar o actualizar estas medidas no reequilibra el árbol.
 `pruebas/prueba_bloque5a.py` comprueba la altura del árbol vacío y de una hoja,
 la actualización de alturas de abajo hacia arriba y los balances 0, +1, +2 y -2.
 
-Las partes 5A y 5B están completadas. El Bloque 5 sigue en progreso:
+Las partes 5A, 5B y 5C están completadas:
 
 - **5B (completada):** rotaciones y reparación de desequilibrios LL, RR, LR y RL.
-- **5C (pendiente):** inserción por id con actualización de alturas y reequilibrio automático.
+- **5C (completada):** inserción por id con actualización de alturas y reequilibrio automático.
 
 ## Bloque 5B: rotaciones y reequilibrio
 
@@ -208,7 +210,7 @@ con el resto del árbol.
 
 Cada rotación cuesta O(1). El auxiliar de reequilibrio supone que los subárboles
 hijos están equilibrados y tienen alturas correctas; no repara un árbol
-arbitrariamente desequilibrado de una sola vez. En la parte 5C se integrará
+arbitrariamente desequilibrado de una sola vez. En la parte 5C se integró
 con la inserción, recorriendo el camino de regreso desde la hoja hacia la raíz.
 
 ### Pruebas de la parte 5B
@@ -216,6 +218,39 @@ con la inserción, recorriendo el camino de regreso desde la hoja hacia la raíz
 `pruebas/prueba_bloque5b.py` comprueba los cuatro casos, la raíz y los hijos
 resultantes, sus alturas, sus balances y la identidad de las tareas recuperadas.
 También verifica que ambas rotaciones conservan el subárbol intermedio.
+
+## Bloque 5C: inserción por id
+
+Se implementaron `insertar(tarea)` y `_insertar_recursivo(nodo, tarea)`:
+
+1. Se compara el id para descender por una sola rama.
+2. Al encontrar un enlace vacío, se crea una hoja con altura 1.
+3. Al regresar de la recursión, se reconectan los subárboles y se reequilibra cada nodo.
+4. Se guarda la raíz devuelta, porque una rotación puede cambiarla.
+
+Si el id ya existe, se lanza `ValueError`, incluso si la nueva tarea es otro objeto.
+No se reemplaza la tarea original. El árbol conserva las referencias a las tareas
+para permitir la futura integración con el montículo.
+
+La inserción cuesta O(log n) y utiliza O(log n) de espacio auxiliar para la pila
+recursiva. No se debe modificar el id de una tarea mientras esté indexada.
+
+### Pruebas de la parte 5C
+
+`pruebas/prueba_bloque5c.py` comprueba:
+
+- Los casos LL, RR, LR y RL provocados mediante inserciones.
+- El orden por id, las alturas y el equilibrio después de cada inserción.
+- La inserción de 30 ids consecutivos.
+- El rechazo de un id duplicado sin reemplazar las tareas originales.
+- La identidad de las tareas recuperadas y la búsqueda de un id inexistente.
+
+El verificador calcula alturas desde cero y comprueba límites heredados de los
+antepasados, sin confiar en las alturas almacenadas por la implementación.
+
+Con esta parte se completa el Bloque 5. El siguiente paso es eliminar por id
+en el AVL y mantener su equilibrio (Bloque 6); la coordinación con el heap
+se realizará posteriormente en el gestor.
 
 ## Cómo ejecutar las pruebas
 
@@ -228,11 +263,13 @@ python -m pruebas.prueba_bloque3
 python -m pruebas.prueba_bloque4
 python -m pruebas.prueba_bloque5a
 python -m pruebas.prueba_bloque5b
+python -m pruebas.prueba_bloque5c
 ```
 
 Cada una debe terminar mostrando `Bloque N: todas las pruebas pasaron`.
 Para la parte 5A, el mensaje es `Bloque 5A: todas las pruebas pasaron`.
 Para la parte 5B, el mensaje es `Bloque 5B: todas las pruebas pasaron`.
+Para la parte 5C, el mensaje es `Bloque 5C: todas las pruebas pasaron`.
 
 ## Cómo ejecutar la aplicación
 

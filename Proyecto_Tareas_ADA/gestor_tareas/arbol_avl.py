@@ -136,3 +136,36 @@ class ArbolAVL:
 
         # Si ya estaba equilibrado, conservamos la raíz actual.
         return nodo
+
+    def insertar(self, tarea: Tarea) -> None:
+        # Una rotación puede cambiar incluso la raíz del árbol completo.
+        # Guardamos siempre la raíz que devuelve el proceso recursivo.
+        self._raiz = self._insertar_recursivo(self._raiz, tarea)
+
+    def _insertar_recursivo(
+        self, nodo: Optional[NodoAVL], tarea: Tarea
+    ) -> NodoAVL:
+        # Caso base: encontramos un enlace vacío donde cabe la tarea.
+        # El nuevo nodo es una hoja y ya comienza con altura 1.
+        if nodo is None:
+            return NodoAVL(tarea)
+
+        if tarea.id < nodo.tarea.id:
+            # Insertamos únicamente a la izquierda y reconectamos
+            # la raíz resultante de ese subárbol.
+            nodo.izquierdo = self._insertar_recursivo(
+                nodo.izquierdo, tarea
+            )
+        elif tarea.id > nodo.tarea.id:
+            # El caso derecho es simétrico; tampoco recorremos ambas ramas.
+            nodo.derecho = self._insertar_recursivo(
+                nodo.derecho, tarea
+            )
+        else:
+            # La igualdad identifica un duplicado, aunque sea otro objeto.
+            # No cambiamos la tarea que ya estaba almacenada.
+            raise ValueError(f"Ya existe una tarea con id {tarea.id}")
+
+        # Llegamos aquí al regresar de la llamada recursiva.
+        # El hijo ya está reparado: ahora actualizamos y reparamos su padre.
+        return self._reequilibrar(nodo)
