@@ -17,6 +17,7 @@ class NodoAVL:
     # Un nodo recién creado, sin hijos, es una hoja.
     altura: int = 1
 
+
 class ArbolAVL:
     def __init__(self):
         # Un árbol vacío no tiene raíz.
@@ -168,4 +169,74 @@ class ArbolAVL:
 
         # Llegamos aquí al regresar de la llamada recursiva.
         # El hijo ya está reparado: ahora actualizamos y reparamos su padre.
+        return self._reequilibrar(nodo)
+
+    def _nodo_minimo(self, nodo: NodoAVL) -> NodoAVL:
+        # En un árbol ordenado por id, el menor está lo más a la izquierda.
+        actual = nodo
+
+        # No recorremos ambas ramas: cada enlace izquierdo reduce el id.
+        while actual.izquierdo is not None:
+            actual = actual.izquierdo
+
+        return actual
+
+    def eliminar(self, id_buscado: int) -> Tarea:
+        # Conservamos la referencia original antes de cambiar enlaces
+        # o reemplazar la tarea de un nodo por la de su sucesor.
+        tarea = self.buscar(id_buscado)
+
+        # Rechazamos el id inexistente antes de modificar el árbol.
+        if tarea is None:
+            raise ValueError(f"No existe una tarea con id {id_buscado}")
+
+        # La eliminación y las rotaciones pueden cambiar la raíz completa.
+        self._raiz = self._eliminar_recursivo(self._raiz, id_buscado)
+
+        # Devolvemos el objeto original, no una copia ni la tarea sucesora.
+        return tarea
+
+    def _eliminar_recursivo(
+        self, nodo: Optional[NodoAVL], id_buscado: int
+    ) -> Optional[NodoAVL]:
+        # Un subárbol vacío sigue siendo vacío.
+        # El método público ya comprueba que el id solicitado exista.
+        if nodo is None:
+            return None
+
+        if id_buscado < nodo.tarea.id:
+            # Reconectamos la nueva raíz del subárbol izquierdo.
+            nodo.izquierdo = self._eliminar_recursivo(
+                nodo.izquierdo, id_buscado
+            )
+        elif id_buscado > nodo.tarea.id:
+            # El caso derecho sigue la misma regla de reconexión.
+            nodo.derecho = self._eliminar_recursivo(
+                nodo.derecho, id_buscado
+            )
+        else:
+            # Encontramos el nodo. Si no tiene hijo izquierdo,
+            # lo sustituimos por el derecho, que también puede ser None.
+            # Esto cubre una hoja y el caso de un único hijo derecho.
+            if nodo.izquierdo is None:
+                return nodo.derecho
+
+            # Aquí sí hay hijo izquierdo. Si falta el derecho,
+            # el izquierdo ocupa el lugar del nodo eliminado.
+            if nodo.derecho is None:
+                return nodo.izquierdo
+
+            # Con dos hijos, elegimos el menor del subárbol derecho.
+            sucesor = self._nodo_minimo(nodo.derecho)
+
+            # Movemos la referencia a la tarea, sin modificar el objeto Tarea.
+            nodo.tarea = sucesor.tarea
+
+            # Quitamos la aparición anterior del sucesor para no duplicar su id.
+            nodo.derecho = self._eliminar_recursivo(
+                nodo.derecho, sucesor.tarea.id
+            )
+
+        # Al regresar, los hijos ya están reparados.
+        # Actualizamos la altura y reequilibramos este nivel.
         return self._reequilibrar(nodo)
