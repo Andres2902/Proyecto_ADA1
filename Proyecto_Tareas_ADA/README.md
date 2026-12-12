@@ -2,8 +2,6 @@
 
 Sistema de gestión de tareas para una aplicación de productividad. Combina un **montículo binario (min-heap)** para obtener rápidamente la tarea más urgente y un **árbol AVL** para indexar las tareas por su identificador único. Ambas estructuras están implementadas desde cero, sin `heapq` ni librerías externas.
 
-> **Estado del proyecto:** Completado (Bloques 1 a 8 de 8).
-
 ## Integrantes
 
 - Jairo A. Tegue — 2416227
@@ -43,13 +41,13 @@ Proyecto_Tareas_ADA/
     └── prueba_bloque8.py     # Los 4 casos de prueba exigidos en el enunciado
 ```
 
-## Arquitectura y módulos (Bloques 1 a 8)
+## Arquitectura y módulos
 
-- **Modelo `Tarea` (`tarea.py` — Bloque 1):** Valida `id`, `descripcion`, `prioridad` (`alta`, `media`, `baja`) y `fecha_vencimiento`. Usa la clave de urgencia `(rango_prioridad, fecha_vencimiento, id)` y rastrea `posicion_en_monticulo` en O(1).
-- **Montículo de prioridad (`monticulo.py` — Bloques 2 y 3):** Min-heap sobre lista con `_subir` y `_bajar` en O(log n) para insertar, extraer la tarea más urgente y eliminar por posición.
-- **Árbol AVL (`arbol_avl.py` — Bloques 4, 5 y 6):** Indexa las tareas por `id` único con búsqueda, inserción y eliminación (0, 1 o 2 hijos mediante sucesor inorden) y rotaciones `LL`, `RR`, `LR`, `RL` en O(log n).
-- **Gestor sincronizado (`gestor.py` — Bloque 7):** `GestorDeTareas` coordina el Min-Heap y el Árbol AVL al agregar, actualizar, completar la tarea más urgente o eliminar por `id`.
-- **Interfaz gráfica (`gui.py` / `main.py` — Bloque 8):** Aplicación en Tkinter con vistas en tiempo real del montículo, recorrido inorden del AVL, estructura balanceada y botones de prueba.
+- **Modelo `Tarea` (`tarea.py`):** Valida `id`, `descripcion`, `prioridad` (`alta`, `media`, `baja`) y `fecha_vencimiento`. Usa la clave de urgencia `(rango_prioridad, fecha_vencimiento, id)` y rastrea `posicion_en_monticulo` en O(1).
+- **Montículo de prioridad (`monticulo.py`):** Min-heap sobre lista con `_subir` y `_bajar` en O(log n) para insertar, extraer la tarea más urgente y eliminar por posición.
+- **Árbol AVL (`arbol_avl.py`):** Indexa las tareas por `id` único con búsqueda, inserción y eliminación (0, 1 o 2 hijos mediante sucesor inorden) y rotaciones `LL`, `RR`, `LR`, `RL` en O(log n).
+- **Gestor sincronizado (`gestor.py`):** `GestorDeTareas` coordina el Min-Heap y el Árbol AVL al agregar, actualizar, completar la tarea más urgente o eliminar por `id`.
+- **Interfaz gráfica (`gui.py` / `main.py`):** Aplicación en Tkinter con vistas en tiempo real del montículo, recorrido inorden del AVL, estructura balanceada y botones de prueba.
 
 ## Cómo ejecutar la aplicación
 
