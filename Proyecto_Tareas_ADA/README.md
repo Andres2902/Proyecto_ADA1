@@ -275,3 +275,11 @@ Para la parte 5C, el mensaje es `Bloque 5C: todas las pruebas pasaron`.
 
 _Próximamente: la interfaz gráfica (Tkinter) se agregará en el Bloque 8._
 
+
+## Ejecución de la interfaz (Bloque 8)
+
+Desde `Proyecto_Tareas_ADA/`, ejecutar:
+
+```bash
+python main.py
+```
