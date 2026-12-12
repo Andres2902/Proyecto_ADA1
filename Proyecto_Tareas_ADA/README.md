@@ -5,7 +5,7 @@ Sistema de gestión de tareas para una aplicación de productividad. Combina un
 un **árbol AVL** para indexar las tareas por su identificador único.
 Ambas estructuras están implementadas desde cero, sin `heapq` ni librerías externas.
 
-> **Estado del proyecto:** en desarrollo (Bloques 1 a 4 de 8 completados; parte 5A completada, Bloque 5 en progreso).
+> **Estado del proyecto:** en desarrollo (Bloques 1 a 4 de 8 completados; partes 5A y 5B completadas, parte 5C pendiente).
 
 ## Integrantes
 
@@ -25,14 +25,15 @@ Proyecto_Tareas_ADA/
 │   ├── __init__.py
 │   ├── tarea.py          # Modelo Tarea y criterio de urgencia
 │   ├── monticulo.py      # Min-heap (cola de prioridad)
-│   └── arbol_avl.py      # Nodos, búsqueda por id, alturas y balance
+│   └── arbol_avl.py      # Nodos, búsqueda, alturas, balance y rotaciones
 └── pruebas/
     ├── __init__.py
     ├── prueba_bloque1.py # Pruebas del modelo Tarea
     ├── prueba_bloque2.py # Pruebas de inserción y extracción del montículo
     ├── prueba_bloque3.py # Pruebas de eliminación y seguimiento de posiciones
     ├── prueba_bloque4.py # Pruebas de búsqueda por id en el árbol
-    └── prueba_bloque5a.py # Pruebas de alturas y factor de balance
+    ├── prueba_bloque5a.py # Pruebas de alturas y factor de balance
+    └── prueba_bloque5b.py # Pruebas de rotaciones y reequilibrio
 ```
 
 ## Modelo de datos: `Tarea`
@@ -146,9 +147,9 @@ tareas devueltas.
 
 ### Pendiente
 
-La estructura todavía no mantiene automáticamente el equilibrio AVL. Las pruebas
-construyen un árbol manualmente. Quedan pendientes la inserción, las rotaciones,
-la eliminación y la actualización automática de alturas durante esas operaciones.
+Las pruebas todavía construyen el árbol manualmente. Las alturas y las rotaciones
+ya están implementadas como auxiliares (partes 5A y 5B). Quedan pendientes la
+inserción y la eliminación con actualización de alturas y reequilibrio automático.
 
 ## Bloque 5A: alturas y factor de balance
 
@@ -180,10 +181,41 @@ Consultar o actualizar estas medidas no reequilibra el árbol.
 `pruebas/prueba_bloque5a.py` comprueba la altura del árbol vacío y de una hoja,
 la actualización de alturas de abajo hacia arriba y los balances 0, +1, +2 y -2.
 
-La parte 5A está completada. El Bloque 5 sigue en progreso:
+Las partes 5A y 5B están completadas. El Bloque 5 sigue en progreso:
 
-- **5B:** rotaciones y reparación de desequilibrios LL, RR, LR y RL.
-- **5C:** inserción por id con actualización de alturas y reequilibrio automático.
+- **5B (completada):** rotaciones y reparación de desequilibrios LL, RR, LR y RL.
+- **5C (pendiente):** inserción por id con actualización de alturas y reequilibrio automático.
+
+## Bloque 5B: rotaciones y reequilibrio
+
+Se añadieron tres métodos auxiliares a `ArbolAVL`:
+
+- `_rotar_derecha(nodo)`: eleva el hijo izquierdo y devuelve la nueva raíz del subárbol.
+- `_rotar_izquierda(nodo)`: eleva el hijo derecho y devuelve la nueva raíz del subárbol.
+- `_reequilibrar(nodo)`: actualiza la altura y elige una reparación según los balances.
+
+| Caso | Reparación |
+|------|------------|
+| LL | Rotación derecha en el nodo desequilibrado. |
+| RR | Rotación izquierda en el nodo desequilibrado. |
+| LR | Rotación izquierda en el hijo izquierdo y derecha en el nodo. |
+| RL | Rotación derecha en el hijo derecho y izquierda en el nodo. |
+
+Las rotaciones conservan el orden por id, las referencias a las tareas y el
+subárbol intermedio. Primero se actualiza la altura del nodo que baja y después
+la del que sube. Quien llama debe guardar la raíz devuelta para reconectarla
+con el resto del árbol.
+
+Cada rotación cuesta O(1). El auxiliar de reequilibrio supone que los subárboles
+hijos están equilibrados y tienen alturas correctas; no repara un árbol
+arbitrariamente desequilibrado de una sola vez. En la parte 5C se integrará
+con la inserción, recorriendo el camino de regreso desde la hoja hacia la raíz.
+
+### Pruebas de la parte 5B
+
+`pruebas/prueba_bloque5b.py` comprueba los cuatro casos, la raíz y los hijos
+resultantes, sus alturas, sus balances y la identidad de las tareas recuperadas.
+También verifica que ambas rotaciones conservan el subárbol intermedio.
 
 ## Cómo ejecutar las pruebas
 
@@ -195,10 +227,12 @@ python -m pruebas.prueba_bloque2
 python -m pruebas.prueba_bloque3
 python -m pruebas.prueba_bloque4
 python -m pruebas.prueba_bloque5a
+python -m pruebas.prueba_bloque5b
 ```
 
 Cada una debe terminar mostrando `Bloque N: todas las pruebas pasaron`.
 Para la parte 5A, el mensaje es `Bloque 5A: todas las pruebas pasaron`.
+Para la parte 5B, el mensaje es `Bloque 5B: todas las pruebas pasaron`.
 
 ## Cómo ejecutar la aplicación
 
